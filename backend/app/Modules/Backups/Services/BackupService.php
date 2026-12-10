@@ -52,6 +52,11 @@ class BackupService implements BackupServiceInterface
             );
 
             $backup = $this->backupRepository->create($BackupDTOWithConvertedSize);
+            $existeBackupMaisNovo = Backup::query()
+                ->where('system_instance_id', $backup->system_instance_id)
+                ->where('id', '<>', $backup->id)
+                ->where('generated_at', '>', $backup->generated_at)
+                ->exists();
             $verifyBackupSizeAction = new VerifyBackupSizeAction(
                 $this->backupRepository,
                 new BackupRiskService(
@@ -62,7 +67,7 @@ class BackupService implements BackupServiceInterface
                 new SystemInstanceEloquentRepository(),
             );
             $sizeRisk = $verifyBackupSizeAction->execute($backup);
-            if (!$sizeRisk) {
+            if (!$sizeRisk && !$existeBackupMaisNovo) {
                 $this->backupRiskRepository->deactivatePreviousRisksByInstance(
                     $backup->system_instance_id,
                     RiskTypeEnum::SIZE,
@@ -75,7 +80,7 @@ class BackupService implements BackupServiceInterface
                 RiskTypeEnum::TIME,
             );
 
-            if($backupWithTimeRisk && $backup->generated_at->gt($backupWithTimeRisk->generated_at)) {
+            if($backupWithTimeRisk && !$existeBackupMaisNovo) {
                 $this->backupRepository->deactivateRisk(
                     $backupWithTimeRisk->id,
                     RiskTypeEnum::TIME
