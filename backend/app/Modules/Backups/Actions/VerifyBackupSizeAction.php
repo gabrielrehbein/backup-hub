@@ -37,7 +37,7 @@ class VerifyBackupSizeAction
             return 0;
         }
         if ($currentBackup->file_size_kb === 0 || $lastSizeValidBackup->file_size_kb === 0) {
-            return 0;
+            return 100;
         }
 
         $sizeDifference = $lastSizeValidBackup->file_size_kb - $currentBackup->file_size_kb;

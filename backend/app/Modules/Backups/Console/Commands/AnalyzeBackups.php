@@ -46,10 +46,12 @@ class AnalyzeBackups extends Command
     public function handle()
     {
         $this->info('Analisando backups...');
-        try {
 
-            $lastBackupByInstance = $this->backupRepository->listLastBackupsGroupedBySystemInstance();
-            foreach ($lastBackupByInstance as $backup) {
+        $falhas = 0;
+        $lastBackupByInstance = $this->backupRepository->listLastBackupsGroupedBySystemInstance();
+
+        foreach ($lastBackupByInstance as $backup) {
+            try {
                 if($backup->risks->where('type', 'time')->first()) {
                     $this->alert("Backup ID: {$backup->id} já possui risco de tempo associado. Vou analisar se o novo risco é maior.");
                     $this->logMonitoring(
@@ -57,9 +59,10 @@ class AnalyzeBackups extends Command
                         ['backup_id' => $backup->id],
                         'warning'
                     );
-
                 }
+
                 $backupRisk = $this->verifyBackupTimeAction->execute($backup);
+
                 if ($backupRisk) {
                     $this->error("Risco de tempo identificado no backup ID: {$backup->id}");
                     $this->logMonitoring(
@@ -75,14 +78,20 @@ class AnalyzeBackups extends Command
                         'info'
                     );
                 }
+            } catch (\Exception $e) {
+                $falhas++;
+                $this->error("Erro ao analisar o backup ID: {$backup->id}: ".$e->getMessage());
+                $this->logMonitoring(
+                    'Erro ao analisar backup.',
+                    ['backup_id' => $backup->id, 'erro' => $e->getMessage()],
+                    'error'
+                );
+                continue;
             }
-            $this->info('Análise de backups concluída.');
-
-            return Command::SUCCESS;
-        } catch (\Exception $e) {
-            $this->error('Erro ao analisar backups: '.$e->getMessage());
-
-            return Command::FAILURE;
         }
+
+        $this->info("Análise de backups concluída. Falhas: {$falhas}.");
+
+        return $falhas > 0 ? Command::FAILURE : Command::SUCCESS;
     }
 }

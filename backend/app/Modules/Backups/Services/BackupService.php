@@ -75,7 +75,7 @@ class BackupService implements BackupServiceInterface
                 RiskTypeEnum::TIME,
             );
 
-            if($backupWithTimeRisk) {
+            if($backupWithTimeRisk && $backup->generated_at->gt($backupWithTimeRisk->generated_at)) {
                 $this->backupRepository->deactivateRisk(
                     $backupWithTimeRisk->id,
                     RiskTypeEnum::TIME

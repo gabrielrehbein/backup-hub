@@ -9,6 +9,7 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/var/www
+      - /var/www/vendor
     depends_on:
       postgres:
         condition: service_healthy
@@ -24,6 +25,7 @@ services:
     restart: always
     volumes:
       - ./backend:/var/www
+      - /var/www/vendor
     depends_on:
       backend:
         condition: service_started
@@ -40,6 +42,7 @@ services:
     restart: always
     volumes:
       - ./backend:/var/www
+      - /var/www/vendor
     depends_on:
       backend:
         condition: service_started

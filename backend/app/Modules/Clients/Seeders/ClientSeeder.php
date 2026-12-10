@@ -10,7 +10,7 @@ class ClientSeeder extends Seeder
     public function run(): void
     {
         Client::create([
-            'name' => 'Super Mercado Joaozinho',
+            'name' => 'Cliente A',
             'external_id' => "1",
             "plan_id" => 1,
         ]);
