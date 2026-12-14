@@ -42,7 +42,7 @@ class StoreBackupRequest extends BaseFormRequest
     {
         return new CreateBackupRequestDTO(
             fileSize: $this->validated('size'),
-            generatedAt: CarbonImmutable::parse($this->validated('generated_at')),
+            generatedAt: CarbonImmutable::parse($this->validated('generated_at'))->setTimezone(config('app.timezone')),
             isLocal: $this->validated('is_local'),
             sourceIp: $this->validated('source_ip'),
             filePath: $this->validated('file_path'),
