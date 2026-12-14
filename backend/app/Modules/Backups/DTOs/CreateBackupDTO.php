@@ -35,7 +35,7 @@ class CreateBackupDTO
     {
         return new self(
             $data['file_size'],
-            CarbonImmutable::parse($data['generated_at']),
+            CarbonImmutable::parse($data['generated_at'])->setTimezone(config('app.timezone')),
             $data['is_local'],
             $data['system_instance_id'],
             $data['source_ip'],

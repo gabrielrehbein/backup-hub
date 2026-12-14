@@ -27,8 +27,8 @@ class FilterLastBackupByIntenceDTO
             clientId: isset($data['client_id']) ? (int) $data['client_id'] : null,
             riskName: $data['risk_name'] ?? null,
             riskType: isset($data['risk_type']) ? RiskTypeEnum::from($data['risk_type']) : null,
-            generatedAtStart: isset($data['generated_at_start']) ? CarbonImmutable::parse($data['generated_at_start']) : null,
-            generatedAtEnd: isset($data['generated_at_end']) ? CarbonImmutable::parse($data['generated_at_end']) : null,
+            generatedAtStart: isset($data['generated_at_start']) ? CarbonImmutable::parse($data['generated_at_start'])->setTimezone(config('app.timezone')) : null,
+            generatedAtEnd: isset($data['generated_at_end']) ? CarbonImmutable::parse($data['generated_at_end'])->setTimezone(config('app.timezone')) : null,
             minSize: isset($data['min_size']) ? (int) $data['min_size'] : null,
             maxSize: isset($data['max_size']) ? (int) $data['max_size'] : null,
             version: $data['version'] ?? null
